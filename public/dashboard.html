@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Impact Vault</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="dash-body">
+  <header class="topbar">
+    <h1 class="brand">IMPACT VAULT</h1>
+    <div class="actions">
+      <button id="connect-btn" hidden>Connect Google Drive</button>
+      <a class="logout" href="/api/logout">Log out</a>
+    </div>
+  </header>
+
+  <nav class="breadcrumbs" id="breadcrumbs"></nav>
+
+  <main class="content">
+    <div id="state" class="state">
+      <div class="spinner" id="spinner"></div>
+      <p id="state-msg">Loading…</p>
+    </div>
+    <section id="folders" class="grid"></section>
+    <section id="files" class="grid"></section>
+  </main>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close">×</button>
+    <div class="lightbox-body" id="lightbox-body"></div>
+  </div>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

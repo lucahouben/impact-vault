@@ -80,6 +80,77 @@ async function getAccessToken(cookies) {
   return { token: t.access_token, setCookies };
 }
 
+const ROOT_NAME = process.env.DRIVE_ROOT_NAME || 'IMPACT';
+
+async function getFileMetadata(id, token) {
+  const url = `${DRIVE_BASE}/files/${id}?fields=id,name,parents`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (res.status === 401) {
+    const err = new Error('unauthorized');
+    err.unauthorized = true;
+    throw err;
+  }
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Drive API ${res.status}: ${body.slice(0, 200)}`);
+  }
+  return res.json();
+}
+
+async function findFolderByName(name, token) {
+  const escaped = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  const q = `name = '${escaped}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+  const url = `${DRIVE_BASE}/files?q=${encodeURIComponent(q)}&fields=files(id,name)&pageSize=10`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (res.status === 401) {
+    const err = new Error('unauthorized');
+    err.unauthorized = true;
+    throw err;
+  }
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Drive API ${res.status}: ${body.slice(0, 200)}`);
+  }
+  const data = await res.json();
+  return (data.files || [])[0] || null;
+}
+
+async function isWithinTree(id, rootId, token) {
+  if (id === rootId) return true;
+  const seen = new Set();
+  let current = id;
+  while (current && current !== 'root') {
+    if (seen.has(current)) return false;
+    seen.add(current);
+    const meta = await getFileMetadata(current, token);
+    const parents = meta.parents || [];
+    if (parents.includes(rootId)) return true;
+    if (!parents.length) return false;
+    current = parents[0];
+  }
+  return false;
+}
+
+async function resolveRoot(token) {
+  let rootId;
+  let name;
+  if (process.env.DRIVE_ROOT_ID) {
+    rootId = process.env.DRIVE_ROOT_ID;
+    const meta = await getFileMetadata(rootId, token);
+    name = meta.name;
+  } else {
+    const found = await findFolderByName(ROOT_NAME, token);
+    if (!found) {
+      const err = new Error(`Folder "${ROOT_NAME}" not found in your Drive`);
+      err.notFound = true;
+      throw err;
+    }
+    rootId = found.id;
+    name = found.name;
+  }
+  return { rootId, name };
+}
+
 module.exports = {
   TOKEN_URL,
   DRIVE_BASE,
@@ -89,4 +160,8 @@ module.exports = {
   accessCookie,
   refreshCookie,
   getAccessToken,
+  getFileMetadata,
+  findFolderByName,
+  isWithinTree,
+  resolveRoot,
 };

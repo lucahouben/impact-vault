@@ -31,7 +31,7 @@ In Netlify → Site settings → Environment variables, set:
 | `SITE_PASSWORD`       | `kaas` (default if unset)                         |
 | `GOOGLE_CLIENT_ID`    | your OAuth client ID                              |
 | `GOOGLE_CLIENT_SECRET`| your OAuth client secret                          |
-| `GOOGLE_REDIRECT_URI` | `https://impact-vault.netlify.app/api/callback`   |
+| `GOOGLE_REDIRECT_URL` | `https://impact-vault.netlify.app/api/callback`   |
 
 ### 3. Local dev
 

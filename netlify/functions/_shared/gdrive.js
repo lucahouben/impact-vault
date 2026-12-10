@@ -14,7 +14,7 @@ function buildAuthUrl(state) {
   const scope = 'https://www.googleapis.com/auth/drive.readonly';
   const qs = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID,
-    redirect_uri: process.env.GOOGLE_REDIRECT_URI,
+    redirect_uri: process.env.GOOGLE_REDIRECT_URL,
     response_type: 'code',
     scope,
     access_type: 'offline',
@@ -27,7 +27,7 @@ function buildAuthUrl(state) {
 async function exchangeCode(code) {
   const p = clientParams();
   p.set('code', code);
-  p.set('redirect_uri', process.env.GOOGLE_REDIRECT_URI);
+  p.set('redirect_uri', process.env.GOOGLE_REDIRECT_URL);
   p.set('grant_type', 'authorization_code');
   const res = await fetch(TOKEN_URL, { method: 'POST', body: p });
   const data = await res.json();

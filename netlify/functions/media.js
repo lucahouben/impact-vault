@@ -53,10 +53,14 @@ exports.handler = async (event) => {
   };
   if (setCookies.length) headers['Set-Cookie'] = setCookies;
 
-  return {
+  const response = {
     statusCode: 200,
     headers,
     body: buf.toString('base64'),
     isBase64Encoded: true,
   };
+  if (setCookies.length) {
+    response.multiValueHeaders = { 'Set-Cookie': setCookies };
+  }
+  return response;
 };

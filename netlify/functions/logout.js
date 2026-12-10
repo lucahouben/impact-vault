@@ -7,8 +7,8 @@ function clear(name) {
 exports.handler = async () => {
   return {
     statusCode: 302,
-    headers: {
-      Location: '/index.html',
+    headers: { Location: '/index.html' },
+    multiValueHeaders: {
       'Set-Cookie': [
         clear('iv_auth'),
         clear('iv_access'),

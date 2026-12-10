@@ -73,12 +73,19 @@ exports.handler = async (event) => {
   const folders = files.filter((f) => f.mimeType === 'application/vnd.google-apps.folder');
   const items = files.filter((f) => f.mimeType !== 'application/vnd.google-apps.folder');
 
-  const headers = {};
-  if (setCookies.length) headers['Set-Cookie'] = setCookies;
+  let multiValueHeaders;
+  if (setCookies.length) {
+    multiValueHeaders = { 'Set-Cookie': setCookies };
+  }
 
-  return json(
-    200,
-    { folders, files: items, nextPageToken: data.nextPageToken || null },
-    headers
-  );
+  return {
+    statusCode: 200,
+    headers: { 'Content-Type': 'application/json' },
+    multiValueHeaders,
+    body: JSON.stringify({
+      folders,
+      files: items,
+      nextPageToken: data.nextPageToken || null,
+    }),
+  };
 };

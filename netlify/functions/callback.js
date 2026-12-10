@@ -24,7 +24,8 @@ exports.handler = async (event) => {
     }
     return {
       statusCode: 302,
-      headers: { Location: '/dashboard.html', 'Set-Cookie': setCookies },
+      headers: { Location: '/dashboard.html' },
+      multiValueHeaders: { 'Set-Cookie': setCookies },
     };
   } catch (e) {
     return { statusCode: 500, body: `OAuth failed: ${e.message}` };

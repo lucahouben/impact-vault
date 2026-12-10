@@ -1,5 +1,6 @@
 const state = {
   stack: [],
+  rootName: null,
 };
 
 const el = {
@@ -34,7 +35,7 @@ function renderBreadcrumbs() {
   el.breadcrumbs.innerHTML = '';
   const home = document.createElement('button');
   home.className = 'crumb';
-  home.textContent = 'My Drive';
+  home.textContent = state.rootName || 'My Drive';
   home.addEventListener('click', goToRoot);
   el.breadcrumbs.appendChild(home);
 
@@ -170,6 +171,9 @@ async function loadFolder() {
   try {
     const data = await api(`/api/drive?id=${encodeURIComponent(id)}`);
     el.connectBtn.hidden = true;
+    if (data.root) {
+      state.rootName = data.root.name;
+    }
     renderBreadcrumbs();
     el.folders.innerHTML = '';
     el.files.innerHTML = '';
